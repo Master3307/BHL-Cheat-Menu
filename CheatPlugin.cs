@@ -3,11 +3,12 @@ using System.Linq;
 using BattleheartMods;
 using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
 /// <summary>A window with cheats. Everything is off when the game starts, and nothing is switched on by itself.</summary>
-[BepInPlugin("de.mrkoby07.bhl.cheatmenu", "BHL Cheat Menu", "0.1.0")]
+[BepInPlugin("de.mrkoby07.bhl.cheatmenu", "BHL Cheat Menu", "1.0.0")]
 [BepInDependency(Library.Guid)]
 public class CheatPlugin : BaseUnityPlugin
 {
@@ -19,8 +20,10 @@ public class CheatPlugin : BaseUnityPlugin
     private Traverse database;
     private object found;
 
+    private static ManualLogSource log;
     private void Awake()
     {
+        log = Logger;
         key = Config.Bind("General", "Key", KeyCode.F11, "Opens and closes the cheat menu.");
         Gold = Config.Bind("Cheats", "Gold per click", 1000, new ConfigDescription("How much one click gives.", new AcceptableValueRange<int>(100, 100000)));
         Points = Config.Bind("Cheats", "Stat points per click", 5, new ConfigDescription("How many one click gives.", new AcceptableValueRange<int>(1, 50)));
@@ -105,6 +108,11 @@ public class CheatPlugin : BaseUnityPlugin
         // Almost over instead of over, so the game still runs its own end of the cooldown.
         var cooldowns = database.Field("remainingCooldowns").GetValue<float[]>();
         for (var i = 0; i < cooldowns.Length; i++) cooldowns[i] = Mathf.Min(cooldowns[i], .01f);
+    }
+
+    public static void Say(string text)
+    {
+        log.LogInfo(text);
     }
 
     /// <summary>The mod menu calls this for its "Open" button.</summary>
@@ -272,12 +280,15 @@ public class CheatPanel : Panel
         if (pressed)
         {
             on = !on;
+            CheatPlugin.Say(text + ": " + (on ? "on" : "off"));
             Refresh();
         }
     }
 
     private bool Gift(string text, bool possible = true)
     {
-        return Button(Next(), text, false, 26, possible);
+        if (!Button(Next(), text, false, 26, possible)) return false;
+        CheatPlugin.Say("Gift: " + text);
+        return true;
     }
 }
