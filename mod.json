@@ -1,0 +1,15 @@
+{
+  "name": "Cheat Menu",
+  "description": "Gold, levels, skills and switches such as endless potions, in one window. Everything is off until you switch it on.",
+  "author": "MrKoby07",
+  "homepage": "https://github.com/Master3307/BHL-Cheat-Menu",
+  "license": "MIT",
+  "updates": "https://github.com/Master3307/BHL-Cheat-Menu",
+  "needs": [
+    {
+      "guid": "de.mrkoby07.bhl.library",
+      "name": "Library",
+      "link": "https://github.com/Master3307/BHL-Library"
+    }
+  ]
+}
